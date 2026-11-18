@@ -29,7 +29,19 @@ running() { [ -f "$RUN/$1.pid" ] && kill -0 "$(cat "$RUN/$1.pid")" 2>/dev/null; 
 launch() { # name dir command...
   local name="$1" dir="$2"; shift 2
   if running "$name"; then echo "  $name: já rodando"; return; fi
-  (cd "$dir" && clean_env setsid nohup "$@" >"$LOGS/$name.log" 2>&1 & echo $! >"$RUN/$name.pid")
+  (
+    cd "$dir"
+    # Close inherited descriptors (>2) so a caller's pipe (e.g. `| tail`)
+    # is not held open by the long-running service.
+    for fd in /proc/$BASHPID/fd/*; do
+      fd="${fd##*/}"; [ "$fd" -gt 2 ] 2>/dev/null && eval "exec $fd>&-"
+    done
+    # Job control gives the service its own process group (pgid == pid), so
+    # `stop` can signal the whole tree (pnpm -> next -> next-server, etc.).
+    set -m
+    clean_env nohup "$@" </dev/null >"$LOGS/$name.log" 2>&1 &
+    echo $! >"$RUN/$name.pid"
+  )
   echo "  $name: iniciado (log: $LOGS/$name.log)"
 }
 
