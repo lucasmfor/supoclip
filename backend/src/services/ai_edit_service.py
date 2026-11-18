@@ -560,7 +560,34 @@ class AIEditError(Exception):
 
 def ai_editing_configured() -> bool:
     model = os.getenv("AI_EDIT_MODEL", AI_EDIT_MODEL).strip() or AI_EDIT_MODEL
+    if model.startswith("claude-code:"):
+        from ..claude_code_model import find_claude_bin
+
+        return find_claude_bin() is not None
     return bool(model.removeprefix("ollama:")) if model.startswith("ollama:") else bool(get_config().anthropic_api_key)
+
+
+async def _plan_edit_claude_code(context: str, cli_model: str) -> EditPlan:
+    """Plan through the local Claude Code CLI (subscription), same typed output."""
+    from pydantic_ai import Agent, NativeOutput
+
+    from ..claude_code_model import ClaudeCodeModel
+
+    agent = Agent(
+        ClaudeCodeModel(cli_model or "sonnet"),
+        output_type=NativeOutput(EditPlan),
+        system_prompt=SYSTEM_PROMPT,
+        retries={"output": 1},
+        model_settings={"timeout": AI_EDIT_TIMEOUT_SECONDS},
+    )
+    try:
+        result = await agent.run(context)
+    except Exception as exc:
+        logger.error("Claude Code AI edit failed (%s)", type(exc).__name__)
+        raise AIEditError("The AI service couldn't handle that request. Try again.") from None
+    plan = result.output
+    logger.info("Claude Code AI edit planned %d operations", len(plan.operations))
+    return plan
 
 
 async def _plan_edit_ollama(context: str, model: str) -> EditPlan:
@@ -609,6 +636,8 @@ async def _plan_edit_ollama(context: str, model: str) -> EditPlan:
 async def plan_edit(context: str) -> EditPlan:
     """Use Sonnet by default, or an explicitly configured local Ollama model."""
     model = os.getenv("AI_EDIT_MODEL", AI_EDIT_MODEL).strip() or AI_EDIT_MODEL
+    if model.startswith("claude-code:"):
+        return await _plan_edit_claude_code(context, model.removeprefix("claude-code:"))
     if model.startswith("ollama:"):
         if not model.removeprefix("ollama:"):
             raise AIEditError("Set an Ollama model in AI_EDIT_MODEL.")

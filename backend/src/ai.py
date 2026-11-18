@@ -439,7 +439,7 @@ def build_transcript_system_prompt(clip_length: str = "auto") -> str:
 _transcript_agent: Optional[Agent[None, TranscriptAnalysis]] = None
 _transcript_agent_signature: Optional[tuple[str | None, ...]] = None
 
-SUPPORTED_LLM_PROVIDERS = {"google", "google-gla", "openai", "openrouter", "anthropic", "ollama"}
+SUPPORTED_LLM_PROVIDERS = {"google", "google-gla", "openai", "openrouter", "anthropic", "ollama", "claude-code"}
 
 
 def _split_llm_name(model_name: str) -> tuple[str, str | None]:
@@ -457,7 +457,7 @@ def _get_missing_llm_key_error(model_name: str, runtime_config: Config) -> Optio
     if provider not in SUPPORTED_LLM_PROVIDERS:
         return (
             f"Unsupported LLM provider '{provider}'. "
-            "Use google-gla:*, openai:*, openrouter:*, anthropic:*, or ollama:*."
+            "Use google-gla:*, openai:*, openrouter:*, anthropic:*, ollama:*, or claude-code:*."
         )
 
     if not provider_model_name:
@@ -490,6 +490,17 @@ def _get_missing_llm_key_error(model_name: str, runtime_config: Config) -> Optio
             "Set ANTHROPIC_API_KEY or choose another provider with a matching API key."
         )
 
+    if provider == "claude-code":
+        # Uses the logged-in Claude Code CLI (subscription), no API key needed.
+        from .claude_code_model import find_claude_bin
+
+        if not find_claude_bin():
+            return (
+                "Selected LLM provider is claude-code, but the `claude` CLI was not found. "
+                "Install Claude Code and log in, or set CLAUDE_CODE_BIN."
+            )
+        return None
+
     if provider == "ollama":
         # Ollama can run locally without an API key. OLLAMA_BASE_URL/OLLAMA_API_KEY
         # are optional and passed through as environment variables.
@@ -506,7 +517,7 @@ _NATIVE_OUTPUT_ANTHROPIC_MODELS = frozenset({"claude-sonnet-5-5", "claude-haiku-
 
 def _uses_native_output(model_name: str) -> bool:
     provider, name = _split_llm_name(model_name)
-    return provider == "openrouter" or (
+    return provider in {"openrouter", "claude-code"} or (
         provider == "anthropic" and name in _NATIVE_OUTPUT_ANTHROPIC_MODELS
     )
 
@@ -516,6 +527,10 @@ def _build_transcript_model(
 ) -> Model | str:
     model_name = model_name or runtime_config.llm
     provider, provider_model_name = _split_llm_name(model_name)
+    if provider == "claude-code":
+        from .claude_code_model import ClaudeCodeModel
+
+        return ClaudeCodeModel(provider_model_name or "sonnet")
     if provider == "anthropic" and _uses_native_output(model_name):
         # The installed SDK predates Sonnet 5.5 and Haiku 5.5. Sonnet 5.5 rejects
         # forced tool calls; both need native structured output.
