@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Added 2026-11-18 to SupoClip (AGPL-3.0); distributed under the AGPL-3.0.
 # Run SupoClip without Docker: Postgres + Redis (micromamba env), FastAPI,
 # ARQ workers and the Next.js frontend, with the LLM going through the local
 # Claude Code CLI (LLM=claude-code:sonnet in .env).

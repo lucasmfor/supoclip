@@ -1,3 +1,4 @@
+# Modified 2026-11-18 from SupoClip (AGPL-3.0, commit d2378a9): added the claude-code: LLM provider.
 """
 AI-related functions for transcript analysis with enhanced precision and virality scoring.
 """

@@ -1,5 +1,7 @@
 """pydantic-ai model backed by the local Claude Code CLI (``claude -p``).
 
+Added 2026-11-18 to SupoClip (AGPL-3.0); distributed under the AGPL-3.0.
+
 Lets SupoClip use a Claude Code subscription instead of an API key:
 ``LLM=claude-code:sonnet`` (or ``claude-code:opus`` / ``claude-code:haiku`` /
 a full model id). Each request runs one non-interactive ``claude -p`` call with

@@ -1,3 +1,4 @@
+# Modified 2026-11-18 from SupoClip (AGPL-3.0, commit d2378a9): added the claude-code: LLM provider.
 """AI editing: turn a plain-language request into changes to an editor draft.
 
 The configured model reads the draft (cuts, captions, framing, B-roll) and the

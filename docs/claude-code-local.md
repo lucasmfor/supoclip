@@ -98,5 +98,27 @@ ainda não inclui (sem ela o cadastro falha com `users.stripe_account_id does no
 - Cada chamada abre um `claude -p` (alguns segundos a mais). Um vídeo usa poucas
   chamadas; o uso conta nos limites da sua assinatura.
 - Whisper na CPU: `small` é um bom equilíbrio; `medium` é mais preciso e bem mais lento.
-- Licença: SupoClip Noncommercial Source License — uso comercial (inclusive
-  canais monetizados) exige permissão da Shiori LLC.
+
+## Licença e base do código
+
+Este repositório é baseado no commit `d2378a9` do SupoClip (17/11/2026), a
+**última versão publicada sob AGPL-3.0** (veja `LICENSE`). Em 18/11/2026 o
+projeto original passou a usar a "SupoClip Noncommercial Source License"
+(commit `dc856b5`), que proíbe uso comercial sem permissão; o texto dela
+preserva os direitos já concedidos pela AGPL-3.0 às versões anteriores.
+
+Por isso **não faça merge de `upstream/main`** (ou de qualquer commit a partir
+de `dc856b5`): isso traria a licença nova para este código.
+
+Sob a AGPL-3.0 o uso comercial é permitido (inclusive clipes para canais
+monetizados). A obrigação principal: se você oferecer este software como
+serviço de rede para outras pessoas, precisa disponibilizar a elas o
+código-fonte correspondente, com as suas modificações, sob a AGPL-3.0.
+
+### Aviso de modificação (AGPL-3.0, seção 5a)
+
+Modificado em 18/11/2026 a partir do SupoClip original
+(https://github.com/FujiwaraChoki/supoclip, commit `d2378a9`):
+provedor de LLM `claude-code:` (assinatura do Claude Code via `claude -p`),
+editor com IA via `claude-code:`, execução sem Docker (`scripts/local.sh`)
+e este guia.
